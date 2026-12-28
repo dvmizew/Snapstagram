@@ -56,6 +56,7 @@ namespace Snapstagram.Controllers
             if (string.IsNullOrWhiteSpace(input.Content))
                 return BadRequest(new { success = false, error = "Content required" });
             var user = await _userManager.GetUserAsync(User);
+            if (user == null || string.IsNullOrEmpty(user.Id)) return Unauthorized();
             var photo = await _context.AlbumPhotos.Include(p => p.Comments).FirstOrDefaultAsync(p => p.Id == photoId);
             if (photo == null) return NotFound();
             var comment = new AlbumPhotoComment

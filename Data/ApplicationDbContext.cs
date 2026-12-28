@@ -33,18 +33,17 @@ namespace Snapstagram.Data
         {
             base.OnModelCreating(builder);
 
-            // Seed roles
+            // Seed roles with static ConcurrencyStamp to match existing migrations
             var roles = new[]
             {
-                new IdentityRole { Id = "1", Name = "Visitor", NormalizedName = "VISITOR" },
-                new IdentityRole { Id = "2", Name = "RegisteredUser", NormalizedName = "REGISTEREDUSER" },
-                new IdentityRole { Id = "3", Name = "Administrator", NormalizedName = "ADMINISTRATOR" }
+                new IdentityRole { Id = "1", Name = "Visitor", NormalizedName = "VISITOR", ConcurrencyStamp = null },
+                new IdentityRole { Id = "2", Name = "RegisteredUser", NormalizedName = "REGISTEREDUSER", ConcurrencyStamp = null },
+                new IdentityRole { Id = "3", Name = "Administrator", NormalizedName = "ADMINISTRATOR", ConcurrencyStamp = null }
             };
 
             builder.Entity<IdentityRole>().HasData(roles);
 
-            // Seed default admin user
-            var hasher = new PasswordHasher<ApplicationUser>();
+            // Seed default admin user with static values so EF Core migrations stay deterministic
             var adminUser = new ApplicationUser
             {
                 Id = "admin-id",
@@ -55,10 +54,11 @@ namespace Snapstagram.Data
                 EmailConfirmed = true,
                 FirstName = "Admin",
                 LastName = "User",
-                SecurityStamp = Guid.NewGuid().ToString()
+                CreatedAt = new DateTime(2025, 6, 9, 19, 5, 45, 443, DateTimeKind.Utc).AddTicks(2558),
+                ConcurrencyStamp = "5a4e71c2-d28b-4494-8c1b-fd45e7ce1360",
+                SecurityStamp = "e25ee7f6-76d7-4ce6-9b4c-73a737ce41de",
+                PasswordHash = "AQAAAAIAAYagAAAAEODMPTQssrvPngvaAx6yA0y7Z6C2/jzLXwArOo80hgAdAzk6rL+hhaQKF8EOGZv7FA=="
             };
-
-            adminUser.PasswordHash = hasher.HashPassword(adminUser, "Admin123!");
 
             builder.Entity<ApplicationUser>().HasData(adminUser);
 
